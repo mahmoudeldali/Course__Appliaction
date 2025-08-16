@@ -1,0 +1,56 @@
+﻿@model CourseAap.Models.CourseAap.Models.Course
+@using CourseAap.Models
+
+
+@{
+    ViewData["Title"] = "Create Course";
+}
+
+<form action="/Courses/SaveCreate" method="post" class="border p-4 rounded">
+    <div>
+        <label asp-for="Name" class="form-label"></label>
+        <input asp-for="Name" class="form-control"/>
+        <span asp-validation-for="Name" class="text-danger small"></span>
+    </div>
+    <div>
+        <label asp-for="Category" class="form-label"></label>
+        <select asp-for="Category" asp-items="Html.GetEnumSelectList<Category>()" class="form-select">
+            <option value="0" disabled >--Select Category--</option>
+        </select>
+        <span asp-validation-for="Category" class="text-danger small"></span>
+    </div>
+    <div>
+        <label asp-for="StartDate" class="form-label"></label>
+        <input asp-for="StartDate" class="form-control" />
+        <span asp-validation-for="StartDate" class="text-danger small"></span>
+    </div>
+    <div>
+        <label asp-for="EndDate" class="form-label"></label>
+        <input asp-for="EndDate" class="form-control"/>
+        <span asp-validation-for="EndDate" class="text-danger small"></span>
+    </div>
+    <div>
+        <label asp-for="IsActive" class="form-check-label"></label>
+        <input asp-for="IsActive" class="form-check-input" />
+        <span asp-validation-for="IsActive" class="text-danger small"></span>
+    </div>
+    <div>
+        <button type="submit" class="btn btn-primary">Create Course</button>
+    </div>
+    <div>
+        <form asp-action="Create" method="post">
+            <input asp-for="Id" type="hidden" />
+            @await Html.PartialAsync("_CourseForm", Model)
+            <button type="submit" class="btn btn-success">Create</button>
+        </form>
+
+        @section Scripts {
+            @{
+                await Html.RenderPartialAsync("_ValidationScriptsPartial");
+            }
+        }
+
+    </div>
+</form>
+
+

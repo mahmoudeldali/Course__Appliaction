@@ -1,0 +1,49 @@
+﻿@using CourseAap.Models.CourseAap.Models
+namespace CourseAap.Models
+
+Va
+@{
+    ViewData["Title"] = "Courses List";
+}
+
+<h2>Courses List</h2>
+
+<a asp-action="Create" class="btn btn-primary mb-3">Create New Course</a>
+
+<table class="table table-bordered table-striped">
+    <thead class="table-light">
+        <tr>
+            <th>Name</th>
+            <th>Category</th>
+            <th>Start Date</th>
+            <th>End Date</th>
+            <th>Active</th>
+            <th>Actions</th> <!-- العمود الجديد -->
+        </tr>
+    </thead>
+    <tbody>
+        
+            @foreach (var course in Model)
+            {
+                <tr>
+                    <td>@course?.Name</td>
+                    <td>@course?.Category</td>
+                    <td>@course?.StartDate.ToShortDateString()</td>
+                    <td>@course?.EndDate.ToShortDateString()</td>
+                    <td>@(course?.IsActive ? "Yes" : "No")</td>
+                    <td>
+                        <a asp-action="Edit" asp-route-id="@course.Id" class="btn btn-warning btn-sm">Edit</a>
+                        <a asp-action="Delete" asp-route-id="@course.Id" class="btn btn-danger btn-sm"
+                           onclick="return confirm('Are you sure you want to delete this course?');">
+                            Delete
+                        </a>
+                    </td>
+                </tr>
+            }
+        
+    </tbody>
+</table>
+
+@section Scripts {
+    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
+}
