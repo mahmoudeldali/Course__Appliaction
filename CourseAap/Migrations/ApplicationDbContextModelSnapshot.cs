@@ -36,8 +36,8 @@ namespace CourseAap.Migrations
                     b.Property<DateTime>("EndDate")
                         .HasColumnType("datetime2");
 
-                    b.Property<Guid?>("InstructorId")
-                        .HasColumnType("uniqueidentifier");
+                    b.Property<int?>("InstructorId")
+                        .HasColumnType("int");
 
                     b.Property<bool>("IsActive")
                         .HasColumnType("bit");
@@ -58,9 +58,11 @@ namespace CourseAap.Migrations
 
             modelBuilder.Entity("CourseAap.Models.Instructor", b =>
                 {
-                    b.Property<Guid>("Id")
+                    b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
-                        .HasColumnType("uniqueidentifier");
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
 
                     b.Property<string>("Bio")
                         .IsRequired()
@@ -87,9 +89,11 @@ namespace CourseAap.Migrations
 
             modelBuilder.Entity("CourseAap.Models.CourseAap.Models.Course", b =>
                 {
-                    b.HasOne("CourseAap.Models.Instructor", null)
+                    b.HasOne("CourseAap.Models.Instructor", "Instructor")
                         .WithMany("Courses")
                         .HasForeignKey("InstructorId");
+
+                    b.Navigation("Instructor");
                 });
 
             modelBuilder.Entity("CourseAap.Models.Instructor", b =>

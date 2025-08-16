@@ -1,56 +1,57 @@
-﻿@model CourseAap.Models.CourseAap.Models.Course
-@using CourseAap.Models
-
+﻿@using CourseAap.Helpers
+@using CourseAap.Models.CourseAap.Models
+@model Course
 
 @{
     ViewData["Title"] = "Create Course";
 }
 
-<form action="/Courses/SaveCreate" method="post" class="border p-4 rounded">
-    <div>
+@if (TempData["SuccessMessage"] != null)
+{
+    <div class="alert alert-success">@TempData["SuccessMessage"]</div>
+}
+
+<form asp-controller="Courses" asp-action="SaveCreate" method="post" class="border p-4 rounded">
+    <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+
+    <div class="mb-3">
         <label asp-for="Name" class="form-label"></label>
-        <input asp-for="Name" class="form-control"/>
+        <input asp-for="Name" class="form-control" />
         <span asp-validation-for="Name" class="text-danger small"></span>
     </div>
-    <div>
+
+    <div class="mb-3">
         <label asp-for="Category" class="form-label"></label>
         <select asp-for="Category" asp-items="Html.GetEnumSelectList<Category>()" class="form-select">
-            <option value="0" disabled >--Select Category--</option>
+            <option value="" disabled selected>--Select Category--</option>
         </select>
         <span asp-validation-for="Category" class="text-danger small"></span>
     </div>
-    <div>
+
+    <div class="mb-3">
         <label asp-for="StartDate" class="form-label"></label>
-        <input asp-for="StartDate" class="form-control" />
+        <input asp-for="StartDate" type="date" class="form-control" />
         <span asp-validation-for="StartDate" class="text-danger small"></span>
     </div>
-    <div>
+
+    <div class="mb-3">
         <label asp-for="EndDate" class="form-label"></label>
-        <input asp-for="EndDate" class="form-control"/>
+        <input asp-for="EndDate" type="date" class="form-control" />
         <span asp-validation-for="EndDate" class="text-danger small"></span>
     </div>
-    <div>
-        <label asp-for="IsActive" class="form-check-label"></label>
+
+    <div class="mb-3 form-check">
         <input asp-for="IsActive" class="form-check-input" />
+        <label asp-for="IsActive" class="form-check-label"></label>
         <span asp-validation-for="IsActive" class="text-danger small"></span>
     </div>
-    <div>
+
+    <div class="mb-3">
         <button type="submit" class="btn btn-primary">Create Course</button>
-    </div>
-    <div>
-        <form asp-action="Create" method="post">
-            <input asp-for="Id" type="hidden" />
-            @await Html.PartialAsync("_CourseForm", Model)
-            <button type="submit" class="btn btn-success">Create</button>
-        </form>
-
-        @section Scripts {
-            @{
-                await Html.RenderPartialAsync("_ValidationScriptsPartial");
-            }
-        }
-
+        <a asp-action="Index" class="btn btn-secondary">Cancel</a>
     </div>
 </form>
 
-
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

@@ -1,28 +1,20 @@
-﻿using System.ComponentModel.DataAnnotations;
-
-namespace CourseAap.Models
+﻿namespace CourseAap.Models
 {
+    using global::CourseAap.Helpers;
     using global::CourseAap.Models.Validation;
     using Microsoft.AspNetCore.Mvc;
     using System;
     using System.ComponentModel.DataAnnotations;
+    using System.ComponentModel.DataAnnotations.Schema;
 
     namespace CourseAap.Models
     {
-        public enum Category
-        {
-            Programming,
-            WebDevelopment,
-            Design,
-            Marketing
-        }
-
         public class Course
         {
             public int Id { get; set; }
-            [Remote(action: "IsCourseNameUnique", controller: "Courses", AdditionalFields = nameof(Id), ErrorMessage = "Course name is already in use.")]
+            [Remote(action: "IsCourseNameUnique", controller: "Courses")]
             [Required]
-            [NoNumber] //validate
+            [NoNumber]
             public string Name { get; set; }
 
             public Category Category { get; set; }
@@ -34,6 +26,9 @@ namespace CourseAap.Models
             public DateTime EndDate { get; set; }
 
             public bool IsActive { get; set; }
+            [ForeignKey(nameof(Instructor))]
+            public int? InstructorId { get; set; }
+            public Instructor? Instructor { get; set; }
         }
     }
 

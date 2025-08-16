@@ -1,49 +1,63 @@
 ﻿@using CourseAap.Models.CourseAap.Models
-namespace CourseAap.Models
+@model List<Course>
 
-Va
-@{
-    ViewData["Title"] = "Courses List";
-}
+<div>
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h2>Course Management</h2>
+        <a asp-action="Create" class="btn btn-primary d-inline-flex align-items-center gap-2">
+            <i class="bi bi-plus-lg"></i> Add Course
+        </a>
+    </div>
 
-<h2>Courses List</h2>
-
-<a asp-action="Create" class="btn btn-primary mb-3">Create New Course</a>
-
-<table class="table table-bordered table-striped">
-    <thead class="table-light">
-        <tr>
-            <th>Name</th>
-            <th>Category</th>
-            <th>Start Date</th>
-            <th>End Date</th>
-            <th>Active</th>
-            <th>Actions</th> <!-- العمود الجديد -->
-        </tr>
-    </thead>
-    <tbody>
-        
+    <table class="table table-striped table-bordered table-hover">
+        <thead>
+            <tr>
+                <th>@Html.DisplayNameFor(M => M.FirstOrDefault().Name)</th>
+                <th>@Html.DisplayNameFor(M => M.FirstOrDefault().Category)</th>
+                <th>@Html.DisplayNameFor(M => M.FirstOrDefault().StartDate)</th>
+                <th>@Html.DisplayNameFor(M => M.FirstOrDefault().EndDate)</th>
+                <th class="text-center">Actions</th>
+            </tr>
+        </thead>
+        <tbody>
             @foreach (var course in Model)
             {
                 <tr>
                     <td>@course?.Name</td>
                     <td>@course?.Category</td>
-                    <td>@course?.StartDate.ToShortDateString()</td>
-                    <td>@course?.EndDate.ToShortDateString()</td>
-                    <td>@(course?.IsActive ? "Yes" : "No")</td>
-                    <td>
-                        <a asp-action="Edit" asp-route-id="@course.Id" class="btn btn-warning btn-sm">Edit</a>
-                        <a asp-action="Delete" asp-route-id="@course.Id" class="btn btn-danger btn-sm"
-                           onclick="return confirm('Are you sure you want to delete this course?');">
-                            Delete
-                        </a>
+                    <td>@course?.StartDate</td>
+                    <td>@course?.EndDate</td>
+                    <td class="text-center">
+                        <div class="dropdown">
+                            <button class="btn btn-sm btn-outline-secondary" type="button" id="dropdownMenuButton-@course?.Id" data-bs-toggle="dropdown" aria-expanded="false">
+                                <i class="bi bi-three-dots-vertical">Actions</i>
+                            </button>
+                            <ul class="dropdown-menu" aria-labelledby="dropdownMenuButton-@course?.Id">
+                                <li>
+                                    <a class="dropdown-item" asp-action="Edit" asp-route-Id="@course?.Id">
+                                        <i class="bi bi-pencil-square me-2"></i> Edit
+                                    </a>
+                                </li>
+                                <li>
+                                    <a class="dropdown-item text-danger" asp-action="Delete" asp-route-Id="@course?.Id" return false; onclick="confirmDelete(event,'@course?.Name')">
+                                        <i class="bi bi-trash me-2"></i> Delete
+                                    </a>
+                                </li>
+                            </ul>
+                        </div>
                     </td>
                 </tr>
             }
-        
-    </tbody>
-</table>
-
+        </tbody>
+    </table>
+</div>
 @section Scripts {
-    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
+    <script>
+        function confirmDelete(e,CourseName){
+            let deleteResult =  confirm(`Are You Sure To Delete ${CourseName}`);
+            if(deleteResult==false){
+                e.preventDefault();
+            }
+        }
+    </script>
 }

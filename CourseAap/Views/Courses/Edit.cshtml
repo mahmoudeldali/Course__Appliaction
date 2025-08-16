@@ -1,5 +1,7 @@
 ﻿@model CourseAap.Models.CourseAap.Models.Course
+@using CourseAap.Helpers
 @using CourseAap.Models
+@using CourseAap.ViewModels.Course
 
 @{
     ViewData["Title"] = "Edit Course";
@@ -7,13 +9,9 @@
 
 <h2>Edit Course</h2>
 
-
-
-
-<form action="/Courses/SaveEdit" method="post" class="border p-4 rounded">
-    <div>
-       
-        <input asp-for="Id" type="" class="form-control" />
+<form action="Edit" method="post" class="border p-4 rounded">
+    <div>       
+        <input asp-for="Id" type="hidden" class="form-control" />
     </div>
     <div>
         <label asp-for="Name" class="form-label"></label>
@@ -43,7 +41,7 @@
         <span asp-validation-for="IsActive" class="text-danger small"></span>
     </div>
     <div>
-        <button type="submit" class="btn btn-primary">Create Course</button>
+        <button type="submit" class="btn btn-primary">Save Changes</button>
     </div>
 </form>
 

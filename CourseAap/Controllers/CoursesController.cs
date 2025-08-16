@@ -1,8 +1,6 @@
 ﻿using CourseAap.Data;
-using CourseAap.Models;
 using CourseAap.Models.CourseAap.Models;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.EntityFrameworkCore;
 
 namespace CourseAap.Controllers
 {
@@ -15,86 +13,138 @@ namespace CourseAap.Controllers
             _context = context;
         }
 
-        // عرض القائمة
         public IActionResult Index()
         {
-            var courses = _context.Courses.Where(C=>C.IsActive).ToList();
-            return View(courses);
+            try
+            {
+                var courses = _context.Courses.Where(C => C.IsActive).ToList();
+                return View(courses);
+            }
+            catch (Exception ex)
+            {
+                return View("Error");
+            }
         }
 
-        // GET: Create
         public IActionResult Create()
         {
-            return View();
+            try
+            {
+                return View();
+            }
+            catch (Exception ex)
+            {
+                return View("Error");
+            }
         }
 
-        // POST: Create
         [HttpPost]
         public IActionResult SaveCreate(Course course)
         {
-            if (ModelState.IsValid)
+            try
             {
-                _context.Courses.Add(course);
-                _context.SaveChanges();
-                TempData["SuccessMessage"] = "Course created successfully!";
-                return RedirectToAction(nameof(Index));
+                var CourseNameIsUnique = IsCourseNameUnique(course.Name);
+                if (CourseNameIsUnique is JsonResult jsonResult && jsonResult.Value is string error)
+                {
+                    ModelState.AddModelError("Name", error);
+                    return View(course);
+                }
+
+                if (ModelState.IsValid)
+                {
+                    _context.Courses.Add(course);
+                    _context.SaveChanges();
+                    TempData["SuccessMessage"] = "Course created successfully!";
+                    return RedirectToAction(nameof(Index));
+                }
+                return View(nameof(Create), course);
             }
-            return View(course);
+            catch (Exception ex)
+            {
+                return View("Error");
+            }
         }
 
-        // GET: Edit
-        public IActionResult Edit(int id)
+        public IActionResult Edit(int Id)
         {
-            var course = _context.Courses.Find(id);
-            if (course == null) return NotFound();
-
-            return View(course);
+            try
+            {
+                var course = _context.Courses.Find(Id);
+                if (course is null)
+                {
+                    return RedirectToAction(nameof(Index));
+                }
+                return View(course);
+            }
+            catch (Exception ex)
+            {
+                return View("Error");
+            }
         }
 
         [HttpPost]
         public IActionResult Edit(Course course)
         {
-            if (ModelState.IsValid)
+            try
             {
-                _context.Courses.Update(course);
-                _context.SaveChanges();
-                TempData["SuccessMessage"] = "Course updated successfully!";
+                if (ModelState.IsValid)
+                {
+                    var CourseNameIsUnique = IsCourseNameUnique(course.Name);
+                    if (CourseNameIsUnique is JsonResult jsonResult && jsonResult.Value is string error)
+                    {
+                        ModelState.AddModelError("Name", error);
+                        return View(course);
+                    }
+                    Console.WriteLine("Muhmemdfwe");
+                    _context.Courses.Update(course);
+                    _context.SaveChanges();
+                    TempData["SuccessMessage"] = "Course updated successfully!";
+                    return RedirectToAction(nameof(Index));
+                }
+                return View(course);
+            }
+            catch (Exception ex)
+            {
+                return View("Error");
+            }
+        }
+
+        public IActionResult Delete(int Id)
+        {
+            try
+            {
+                var course = _context.Courses.Find(Id);
+                if (course == null)
+                {
+                    return RedirectToAction(nameof(Index));
+                }
+                _context.Remove(course);
+                _context.SaveChanges(true);
                 return RedirectToAction(nameof(Index));
             }
-            return View(course);
-        }
-
-        public IActionResult Delete(int id)
-        {
-            var course = _context.Courses.Find(id);
-            if (course == null) return NotFound();
-            return RedirectToAction("DeleteConfirmed", new {id=id});
-        }
-
-        public IActionResult DeleteConfirmed(int id)
-        {
-            var course = _context.Courses.Find(id);
-            if (course != null)
+            catch (Exception ex)
             {
-                _context.Courses.Remove(course);
-                _context.SaveChanges();
-                TempData["SuccessMessage"] = "Course deleted successfully!";
+                return View("Error");
             }
-            return RedirectToAction(nameof(Index));
         }
 
         [AcceptVerbs("GET", "POST")]
-        public IActionResult IsCourseNameUnique(string name, int id)
+        public IActionResult IsCourseNameUnique(string name)
         {
-            var existingCourse = _context.Courses
-                .FirstOrDefault(c => c.Name.ToLower() == name.ToLower() && c.Id != id);
-
-            if (existingCourse != null)
+            try
             {
-                return Json($"Course name '{name}' is already in use.");
-            }
+                bool CourseIsExist = _context.Courses.Any(c => c.Name.ToLower() == name.ToLower());
+                if (CourseIsExist)
+                {
+                    return Json($"{name} Course Is Already Exist You Should Covert This Name and Choose another");
+                }
 
-            return Json(true);
+                return Json(true);
+            }
+            catch (Exception ex)
+            {
+                return Json(false);
+            }
         }
     }
 }
